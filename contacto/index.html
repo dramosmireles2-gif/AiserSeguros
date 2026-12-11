@@ -267,6 +267,7 @@
   </div>
 
   <script src="../js/main.js"></script>
+  <script src="../js/antispam.js"></script>
   <script type="module" src="../js/animations.js"></script>
   <script>
     const EMAILJS_PUBLIC_KEY = 'BpDWZbmjKnOr3KvJa';
@@ -275,10 +276,18 @@
 
     emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
+    AiserAntispam.protect(document.getElementById('contactForm'));
+
     document.getElementById('contactForm').addEventListener('submit', function(e) {
       e.preventDefault();
 
       const form = this;
+
+      if (AiserAntispam.isBot(form)) {
+        form.classList.add('hidden');
+        document.getElementById('contactSuccess').classList.remove('hidden');
+        return;
+      }
       const submitBtn = form.querySelector('button[type="submit"]');
       const originalText = submitBtn.textContent;
 

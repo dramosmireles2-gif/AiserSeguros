@@ -372,6 +372,7 @@
   </div>
 
   <script src="../js/main.js"></script>
+  <script src="../js/antispam.js"></script>
   <script type="module" src="../js/animations.js"></script>
   <script>
     (function () {
@@ -517,6 +518,7 @@
       var submitBtn   = document.getElementById('btnQuoteSubmit');
 
       if (vehicleForm) {
+        AiserAntispam.protect(vehicleForm);
         vehicleForm.addEventListener('submit', function (e) {
           e.preventDefault();
           if (!validateRequiredFields(vehicleForm, [
@@ -525,6 +527,8 @@
             { selector: '#paquete', message: 'Selecciona el paquete que quieres cotizar.' },
             { selector: '#pago', message: 'Confirma la forma de pago.' }
           ], quoteErrorSummary)) return;
+
+          if (AiserAntispam.isBot(vehicleForm)) { showSuccess(vehicleForm.closest('.tab-panel')); return; }
 
           submitBtn.disabled    = true;
           submitBtn.textContent = 'Enviando…';
@@ -592,12 +596,15 @@
       }
 
       if (quickForm) {
+        AiserAntispam.protect(quickForm);
         quickForm.addEventListener('submit', function (e) {
           e.preventDefault();
           if (!validateRequiredFields(quickForm, [
             { selector: '#q-nombre', message: 'Ingresa tu nombre completo.' },
             { selector: '#q-telefono', message: 'Ingresa un teléfono de contacto.' }
           ], quickErrorSummary)) return;
+
+          if (AiserAntispam.isBot(quickForm)) { showSuccess(quickForm.closest('.tab-panel')); return; }
 
           var nombre   = quickForm.querySelector('[name="nombre"]').value.trim();
           var telefono = quickForm.querySelector('[name="telefono"]').value.trim();

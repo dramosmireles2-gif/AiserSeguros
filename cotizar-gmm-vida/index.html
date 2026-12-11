@@ -279,6 +279,7 @@
   </div>
 
   <script src="../js/main.js"></script>
+  <script src="../js/antispam.js"></script>
   <script type="module" src="../js/animations.js"></script>
   <script>
     // ── EmailJS ──────────────────────────────────────────────
@@ -361,9 +362,12 @@
 
       if (!selectedInsurance) invalidFields.push({ field: gmmForm.querySelector('.insurance-toggle'), message: 'Selecciona el tipo de seguro que quieres cotizar.', focusField: gmmForm.querySelector('input[name="tipo_seguro"]') });
       if (!data.nombre) invalidFields.push({ field: gmmForm.querySelector('#nombre'), message: 'Ingresa tu nombre completo.' });
+      else if (!AiserAntispam.hasFullName(data.nombre)) invalidFields.push({ field: gmmForm.querySelector('#nombre'), message: 'Escribe tu nombre y al menos un apellido.' });
       if (!data.fecha_nacimiento) invalidFields.push({ field: gmmForm.querySelector('#fecha_nacimiento'), message: 'Indica tu fecha de nacimiento.' });
       if (!data.codigo_postal) invalidFields.push({ field: gmmForm.querySelector('#codigo_postal'), message: 'Ingresa tu código postal.' });
+      else if (!/^\d{5}$/.test(data.codigo_postal)) invalidFields.push({ field: gmmForm.querySelector('#codigo_postal'), message: 'El código postal debe tener 5 números.' });
       if (!data.telefono) invalidFields.push({ field: gmmForm.querySelector('#telefono'), message: 'Ingresa un teléfono de contacto.' });
+      else if (!AiserAntispam.isValidMxPhone(data.telefono)) invalidFields.push({ field: gmmForm.querySelector('#telefono'), message: 'Escribe un teléfono de 10 dígitos.' });
 
       if (!invalidFields.length) return true;
 
@@ -377,6 +381,13 @@
     }
 
     bindFieldReset(gmmForm, gmmErrorSummary);
+    AiserAntispam.protect(gmmForm);
+
+    function showGmmSuccess() {
+      gmmForm.classList.add('hidden');
+      gmmSuccess.hidden = false;
+      gmmSuccess.classList.remove('hidden');
+    }
 
     // Enviar por correo (EmailJS)
     gmmForm.addEventListener('submit', function (e) {
@@ -384,15 +395,14 @@
       const data = getFormData();
       if (!validateForm(data)) return;
 
+      // Bot detectado: no se envía nada, pero se muestra "enviado".
+      if (AiserAntispam.isBot(gmmForm)) { showGmmSuccess(); return; }
+
       btnEmail.disabled = true;
       btnEmail.textContent = 'Enviando…';
 
       emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, data)
-        .then(function () {
-          gmmForm.classList.add('hidden');
-          gmmSuccess.hidden = false;
-          gmmSuccess.classList.remove('hidden');
-        })
+        .then(showGmmSuccess)
         .catch(function (err) {
           console.error('EmailJS error:', err);
           alert('Hubo un problema al enviar. Intenta por WhatsApp o llámanos al (899) 925-02-35.');
